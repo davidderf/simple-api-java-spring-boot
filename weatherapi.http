@@ -1,0 +1,5 @@
+@uri=http://localhost:8080
+
+### Get the 5-day forecast (run the app first: ./mvnw spring-boot:run)
+GET {{uri}}/weatherforecast
+Accept: application/json
