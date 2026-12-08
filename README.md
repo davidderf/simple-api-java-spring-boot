@@ -32,6 +32,30 @@ Example response (the temperatures and summaries are random):
 ]
 ```
 
+## Running it in Docker
+
+```powershell
+docker build -t weatherapi .
+docker run --rm -p 8080:8080 weatherapi
+```
+
+The [Dockerfile](Dockerfile) has two stages:
+
+1. **Build:** `eclipse-temurin:27-jdk` runs the Maven wrapper to produce the jar. Tests are skipped here because CI runs them before building the image.
+2. **Run:** `eclipse-temurin:27-jre` gets only the jar and runs it as a non-root `app` user. The JDK, Maven and source code stay out of the final image.
+
+[.dockerignore](.dockerignore) keeps `target/`, `.git` and other files the build doesn't need out of the build context.
+
+## CI (GitHub Actions)
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request to `main`:
+
+1. Sets up Java 27 (Temurin), with downloaded Maven dependencies cached between runs.
+2. Runs `./mvnw -B verify`: compile, run the tests, build the jar.
+3. Builds the Docker image to prove it builds. Nothing is pushed to a registry.
+
+> `mvnw` must be stored in git as executable, or `./mvnw` fails on the Linux runner with "permission denied". When committing from Windows, set the flag with `git update-index --chmod=+x mvnw`.
+
 ## How it's put together
 
 ```
@@ -45,6 +69,8 @@ src/main/java/com/example/weatherapi/
 src/main/resources/application.properties    ← config (port, app name, etc.)
 src/test/java/...               ← tests for the handler and the controller
 weatherapi.http                 ← a sample request you can run from VS Code
+Dockerfile / .dockerignore      ← container image build
+.github/workflows/ci.yml        ← GitHub Actions pipeline
 ```
 
 ### How a request flows

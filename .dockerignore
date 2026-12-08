@@ -1,0 +1,9 @@
+# Keep the build context small: only what the Dockerfile copies is needed.
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+*.md
+*.http
